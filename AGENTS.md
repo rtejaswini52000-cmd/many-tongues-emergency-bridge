@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Emergency Bridge
+- Speech-to-text, translation and text-to-speech go through the provider interfaces in src/lib/bridge/services.ts; swap implementations there (a real translator should call a server function). Why: keeps UI independent of vendors.
+- Session state (languages, messages) lives in SessionProvider (src/lib/bridge/session.tsx) in memory only. Why: prototype; move to Lovable Cloud if persistence is needed.
+- Never present output as medical diagnosis; Demo Mode must show the "DEMO MODE — Simulated translation" label. Why: product constraint.
