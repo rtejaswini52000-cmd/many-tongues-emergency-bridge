@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { History, Keyboard } from "lucide-react";
-import { PatientPanel, ResponderPanel, TranslationPanel, type TranslationStatus } from "@/components/bridge/Panels";
+import { StatusIndicator, PatientPanel, ResponderPanel, TranslationPanel, type TranslationStatus } from "@/components/bridge/Panels";
 import { FlowStrip } from "@/components/bridge/FlowStrip";
 import { Disclaimer } from "@/components/bridge/Disclaimer";
 import { useSession } from "@/lib/bridge/session";
@@ -21,9 +21,11 @@ export const Route = createFileRoute("/session")({
   component: SessionPage,
 });
 
+const flowStep: Record<TranslationStatus, number> = { ready: 0, listening: 1, processing: 2, translated: 3, response: 6, error: 0 };
+
 function SessionPage() {
   const s = useSession();
-  const [status, setStatus] = useState<TranslationStatus>("idle");
+  const [status, setStatus] = useState<TranslationStatus>("ready");
   const [recognized, setRecognized] = useState("");
   const [original, setOriginal] = useState("");
   const [translated, setTranslated] = useState("");
@@ -40,12 +42,12 @@ function SessionPage() {
     if (!text.trim()) return;
     setRecognized(text);
     setOriginal(text);
-    setStatus("translating");
+    setStatus("processing");
     const t = await translator.translate(text, s.patientLang, s.responderLang);
     setTranslated(t.text);
     setIncoming(t.text);
     setSimulated(t.simulated);
-    setStatus("done");
+    setStatus("translated");
     s.addMessage({ speaker: "patient", sourceLang: s.patientLang, targetLang: s.responderLang, original: text, translation: t.text, simulated: t.simulated });
   }
 
@@ -54,7 +56,7 @@ function SessionPage() {
     setStatus("listening");
     try {
       const text = await speechToText.listen(s.patientLang);
-      if (!text) return setStatus("idle");
+      if (!text) return setStatus("ready");
       await sendPatient(text);
     } catch {
       setStatus("error");
@@ -65,12 +67,12 @@ function SessionPage() {
     const text = response.trim();
     if (!text) return;
     setOriginal(text);
-    setStatus("translating");
+    setStatus("processing");
     const t = await translator.translate(text, s.responderLang, s.patientLang);
     setTranslated(t.text);
     setReply(t.text);
     setSimulated(t.simulated);
-    setStatus("done");
+    setStatus("response");
     setResponse("");
     s.addMessage({ speaker: "responder", sourceLang: s.responderLang, targetLang: s.patientLang, original: text, translation: t.text, simulated: t.simulated });
   }
@@ -78,26 +80,29 @@ function SessionPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
       <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <h1 className="truncate font-display text-3xl font-bold">Emergency session</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h1 className="truncate font-display text-2xl font-bold sm:text-3xl">Emergency session</h1>
+          <StatusIndicator status={status} />
+        </div>
         <Link to="/history" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border bg-card px-4 font-semibold hover:bg-muted">
           <History className="h-5 w-5" /> History ({s.messages.length})
         </Link>
       </div>
       <div className="mb-5 overflow-x-auto">
-        {status === "listening" ? <FlowStrip active={1} /> : status === "translating" ? <FlowStrip active={2} /> : <FlowStrip />}
+        <FlowStrip active={flowStep[status]} />
       </div>
       <p className="mb-5 rounded-lg border border-warning bg-warning/20 px-4 py-2 text-sm">
         Translation service not yet connected: messages are passed through with a placeholder label.{" "}
         <Link to="/demo" className="font-semibold underline">See Demo Mode</Link> for a full example.
       </p>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <PatientPanel
           lang={s.patientLang}
           autoDetect={s.autoDetect}
           recognized={recognized}
           reply={reply}
           listening={status === "listening"}
-          disabled={!sttAvailable || status === "listening" || status === "translating"}
+          disabled={!sttAvailable || status === "listening" || status === "processing"}
           onMic={onMic}
           onPlayReply={() => textToSpeech.speak(reply, s.patientLang)}
           extra={
@@ -128,7 +133,7 @@ function SessionPage() {
           onResponseChange={setResponse}
           onRespond={onRespond}
           onPlay={() => textToSpeech.speak(incoming, s.responderLang)}
-          busy={status === "translating"}
+          busy={status === "processing"}
         />
       </div>
       <div className="mt-6"><Disclaimer /></div>

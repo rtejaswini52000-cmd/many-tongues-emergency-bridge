@@ -22,8 +22,10 @@ export function FlowStrip({ active }: { active?: number }) {
       {steps.map((s, i) => (
         <li key={i} className="flex items-center gap-1.5">
           <span
-            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${toneCls[s.tone]} ${active === i ? "ring-2 ring-ring" : ""}`}
+            aria-current={active === i ? "step" : undefined}
+            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${toneCls[s.tone]} ${active === i ? "ring-2 ring-ring ring-offset-1" : ""} ${active !== undefined && i > active ? "opacity-50" : ""}`}
           >
+            <span className="tabular-nums opacity-70">{i + 1}</span>
             <s.icon className="h-3.5 w-3.5" />
             {s.label}
           </span>
