@@ -135,6 +135,8 @@ function DemoPage() {
           })}
         </div>
 
+        <ScenarioPreview lines={sc.lines} />
+
         <div className="mt-5 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
           <button
             type="button"
@@ -221,5 +223,32 @@ function DemoPage() {
         <div className="mt-6"><Disclaimer /></div>
       </main>
     </>
+  );
+}
+
+function ScenarioPreview({ lines }: { lines: ScenarioLine[] }) {
+  const p = lines.find((l) => l.speaker === "patient");
+  const r = lines.find((l) => l.speaker === "responder");
+  const items = [
+    { label: "Original patient message (Telugu)", text: p?.original, lang: "te" },
+    { label: "English translated message", text: p?.translation, lang: "en" },
+    { label: "Responder question (English)", text: r?.original, lang: "en" },
+    { label: "Telugu translated response", text: r?.translation, lang: "te" },
+  ];
+  return (
+    <section aria-label="Scenario details" className="mt-5 rounded-xl border-2 bg-card p-4">
+      <dl className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <div><dt className="inline font-semibold">Patient language: </dt><dd className="inline">Telugu</dd></div>
+        <div><dt className="inline font-semibold">Responder language: </dt><dd className="inline">English</dd></div>
+      </dl>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {items.map((it) => (
+          <div key={it.label} className="min-w-0 rounded-lg bg-muted p-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{it.label}</p>
+            <p lang={it.lang} className="mt-1 text-base">{it.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
