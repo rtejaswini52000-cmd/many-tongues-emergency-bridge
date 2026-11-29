@@ -85,6 +85,35 @@ function DemoPage() {
     }
   }
 
+  function playPatientExchange(k: number) {
+    const line = sc.lines[k];
+    const response = sc.lines[k + 1];
+    if (!line || line.speaker !== "patient") return;
+
+    cancel();
+    if (k === 0) setBase(Date.now());
+    setPending(line);
+    setStatus("listening");
+    later(1200, () => {
+      setStatus("processing");
+      later(700, () => {
+        setPending(null);
+        setStep(k + 1);
+        setStatus("translated");
+        if (response?.speaker !== "responder") return;
+        later(500, () => {
+          setPending(response);
+          setStatus("processing");
+          later(700, () => {
+            setPending(null);
+            setStep(k + 2);
+            setStatus("response");
+          });
+        });
+      });
+    });
+  }
+
   function reset(newId?: ScenarioId) {
     cancel();
     if (newId) setId(newId);
@@ -142,7 +171,7 @@ function DemoPage() {
             type="button"
             onClick={() => {
               reset();
-              advanceFrom(0);
+              playPatientExchange(0);
             }}
             className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-emergency px-6 text-lg font-bold text-emergency-foreground hover:bg-emergency/90"
           >
@@ -179,7 +208,7 @@ function DemoPage() {
             listening={status === "listening"}
             disabled={busy || done || nextLine?.speaker !== "patient"}
             simulatedMic
-            onMic={() => advanceFrom(step)}
+            onMic={() => playPatientExchange(step)}
             onPlayReply={() => lastResponder && textToSpeech.speak(lastResponder.translation, "te")}
           />
           <TranslationPanel original={transOriginal} translated={transText} status={status} simulated />
