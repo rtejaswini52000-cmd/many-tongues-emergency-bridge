@@ -33,3 +33,4 @@ use the editor.
 - Speech-to-text, translation and text-to-speech go through the provider interfaces in src/lib/bridge/services.ts; swap implementations there (a real translator should call a server function). Why: keeps UI independent of vendors.
 - Session state (languages, messages) lives in SessionProvider (src/lib/bridge/session.tsx) in memory only. Why: prototype; move to Lovable Cloud if persistence is needed.
 - Never present output as medical diagnosis; Demo Mode must show the "DEMO MODE — Simulated translation" label. Why: product constraint.
+- Docker builds with NITRO_PRESET=node-server and runs .output/server/index.mjs on Node (port 3000). Why: default build targets Cloudflare, which cannot run standalone in a container.

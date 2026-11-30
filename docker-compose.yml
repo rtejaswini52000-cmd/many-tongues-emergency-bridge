@@ -1,0 +1,16 @@
+services:
+  emergency-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: emergency-bridge:latest
+    container_name: emergency-bridge
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    restart: unless-stopped

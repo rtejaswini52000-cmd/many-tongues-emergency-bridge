@@ -135,6 +135,42 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
+## Run with Docker
+
+### Prerequisites
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose v2 (`docker compose version` should work)
+- Git
+
+### Start the app
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+docker compose up
+```
+The first run builds the image (a few minutes). Add `--build` to rebuild after code changes, `-d` to run in the background, and use `docker compose down` to stop.
+
+### Open the app locally
+Go to **http://localhost:3000** in your browser. Demo Mode is at **http://localhost:3000/demo**.
+
+To use a different port, set `APP_PORT` (e.g. `APP_PORT=8080 docker compose up`, then open http://localhost:8080).
+
+### Environment variables
+**The current Demo Mode does not require any external API keys.** It runs entirely on pre-written sample translations, so `docker compose up` works with no `.env` file at all.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `APP_PORT` | No (default `3000`) | Local port the app is exposed on |
+| `SPEECH_TO_TEXT_API_KEY` | No (not used yet) | Placeholder for a future speech-to-text service |
+| `TRANSLATION_API_KEY` | No (not used yet) | Placeholder for a future translation service |
+| `TEXT_TO_SPEECH_API_KEY` | No (not used yet) | Placeholder for a future text-to-speech service |
+
+### API key configuration
+1. Copy the template: `cp .env.example .env`
+2. Fill in your own values in `.env`. Docker Compose loads it automatically if present.
+3. Never commit `.env` — it is listed in `.gitignore` and `.dockerignore`. Only `.env.example` (placeholder names, no values) belongs in the repository.
+
+Real services plug in through the provider interfaces in the bridge services file (`src/lib/bridge/`); keys must be read only in server-side code, never in browser code.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
